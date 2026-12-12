@@ -253,7 +253,10 @@
     </style>
 </head>
 <body data-theme="gold" class="selection:bg-amber-500/30 selection:text-white">
-
+    
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d4af37">
+    
     <!-- Completely Hidden Background Audio Element (No visible player UI) -->
     <audio id="hiddenBgSong" preload="auto" loop playsinline style="display:none;"></audio>
 
@@ -412,6 +415,10 @@
                     <i data-lucide="send" class="w-4 h-4"></i>
                     <span id="btnSendBack">ابعتها لشخص غالي عليك</span>
                 </button>
+                
+<button id="installBtn" type="button" style="display: none;" class="px-6 py-3.5 rounded-2xl glass-panel text-sm font-bold text-white">
+    تثبيت التطبيق
+</button>
             </div>
         </section>
 
@@ -1425,5 +1432,30 @@
             requestAnimationFrame(animateSky);
         }
     </script>
+    <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js");
+    });
+  }
+    let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBtn) installBtn.style.display = "block";
+});
+
+installBtn?.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = "none";
+});
+    
+</script>
+    
 </body>
 </html>
